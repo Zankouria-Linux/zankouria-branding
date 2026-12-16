@@ -1,0 +1,11 @@
+pkgbase = zankouria-wallpapers
+	pkgdesc = Zankouria Linux original wallpapers
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://zankouria.example
+	arch = any
+	license = CC-BY-SA-4.0
+	source = zankouria-wallpapers-0.1.0.tar.gz
+	sha256sums = 8e31aa9d98919a02ee1b785affff3cfd2c98ce0930077f50a13a048cf7bf2d7e
+
+pkgname = zankouria-wallpapers

@@ -10,8 +10,18 @@ wallpapers y los PKGBUILDs que empaquetan esos recursos.
 - `packages/branding/zankouria-kde-theme/`: esquemas de color y global theme.
 - `packages/branding/zankouria-wallpapers/`: fondos de escritorio.
 
-Los PKGBUILDs leen `branding/` con rutas relativas (`../../../branding/`);
-mantén esa estructura al mover o regenerar recursos.
+## Fuentes de los paquetes
+
+Cada PKGBUILD es autocontenido y declara un único tarball reproducible
+`<pkgname>-0.1.0.tar.gz` en su propio directorio. El tarball incluye los activos
+de `branding/` y los archivos propios que instala el paquete; un chroot limpio
+solo necesita el directorio del PKGBUILD y no lee `../../../branding/`.
+
+Los tarballs se generan con `tar --sort=name --mtime='@1767225600' --owner=0
+--group=0 --numeric-owner --format=gnu` y `gzip -n -9`. Al cambiar un recurso o
+archivo del paquete hay que regenerar su tarball, actualizar `sha256sums` en el
+PKGBUILD y ejecutar `makepkg --printsrcinfo > .SRCINFO`. Los activos maestros se
+siguen editando en `branding/`.
 
 ## Regenerar exportaciones
 
