@@ -36,6 +36,12 @@ make validate
 python3 -m unittest discover -s tests/ci -v
 ```
 
+`make validate` comprueba que cada PKGBUILD genera su `.SRCINFO` exacto, que
+las fuentes locales existen y cumplen `sha256sums`, que la licencia declarada
+coincide con `branding/LICENSE`, que los tarballs son válidos y su contenido
+coincide con los archivos maestros del repositorio, y que existen los activos
+requeridos. No construye paquetes ni sustituye a un build en chroot limpio.
+
 El CI hosted (`ci.yml`) es solo validación no-release. El workflow
 `clean-chroot-build.yml` está deshabilitado como stub fail-closed: no construye,
 no usa runners autoalojados, no lee snapshots locales ni publica artefactos.
