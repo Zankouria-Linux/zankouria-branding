@@ -29,6 +29,17 @@ siguen editando en `branding/`.
 bash branding/export.sh
 ```
 
+## Validación local
+
+```bash
+make validate
+python3 -m unittest discover -s tests/ci -v
+```
+
+El CI hosted (`ci.yml`) es solo validación no-release. El workflow
+`clean-chroot-build.yml` está deshabilitado como stub fail-closed: no construye,
+no usa runners autoalojados, no lee snapshots locales ni publica artefactos.
+
 ## Licencias
 
 Los recursos están bajo CC BY-SA 4.0 salvo indicación contraria en
