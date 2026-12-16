@@ -8,8 +8,12 @@ name: branding-ci-validacion-hosted-no-release
 #   y no se simula el chroot.
 # - La imagen está fijada por digest real (verificado 2026-12-15), pero es rolling:
 #   pacman -Syu resuelve paquetes Arch móviles en cada ejecución, por lo que el
-#   resultado no es reproducible. El build limpio real está en clean-chroot-build.yml
-#   y exige un snapshot Arch inmutable de D.
+#   resultado no es reproducible.
+# - El contrato de build limpio permanece DESHABILITADO/stub fail-closed en
+#   clean-chroot-build.yml (solo workflow_dispatch hosted, sin job autoalojado,
+#   sin build ni checkout): no existe verificador/snapshot autorizado ni runner y
+#   Environment aprobados; bloqueadores ZK-030/ZK-007. Este workflow solo valida
+#   PKGBUILDs/recursos y ejecuta los tests de contrato CI como no-release.
 # - Sin secretos ni claves de firma; sin eventos privilegiados de PR; sin publicar releases,
 #   repositorios binarios ni artifacts. Cualquier artifact CI futuro debe llamarse
 #   "*-ci-unsigned-non-release", declarar retention-days y no publicarse.
@@ -38,10 +42,12 @@ jobs:
         run: |
           pacman-key --init
           pacman-key --populate archlinux
-          pacman -Syu --noconfirm base-devel git
+          pacman -Syu --noconfirm base-devel git python python-yaml
       - name: Preparar usuario de build no root
         run: |
           useradd -m -s /bin/bash builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
       - name: Validar recursos y PKGBUILDs (CI no-release)
         run: su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE' && make validate"
+      - name: Pruebas de contrato CI no-release
+        run: su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE' && python3 -m unittest discover -s tests/ci -v"
