@@ -53,6 +53,13 @@ def run_blocks(doc):
 
 
 class WorkflowYamlTest(unittest.TestCase):
+    def test_only_reviewed_workflows_exist(self):
+        workflows = sorted(
+            path.name for path in (ROOT / ".github/workflows").iterdir()
+            if path.is_file()
+        )
+        self.assertEqual(workflows, ["ci.yml", "clean-chroot-build.yml"])
+
     def test_yaml_parse_and_shell_syntax(self):
         with tempfile.TemporaryDirectory(prefix="zankouria-bashn-") as tmp:
             for workflow in (WORKFLOW_CLEAN, WORKFLOW_CI):

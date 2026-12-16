@@ -5,10 +5,7 @@ SHELL := /bin/bash
 validate:
 	@set -euo pipefail; \
 	bash -n branding/export.sh; \
-	for pkgbuild in packages/branding/*/PKGBUILD; do \
-		echo "== $$pkgbuild"; \
-		( cd "$$(dirname "$$pkgbuild")" && makepkg --printsrcinfo >/dev/null ); \
-	done; \
+	python3 tests/ci/validate_branding.py; \
 	for f in branding/LICENSE branding/palette.md \
 		branding/logo-horizontal.svg branding/logo-vertical.svg \
 		branding/symbol.svg branding/app-icon.svg \
