@@ -104,6 +104,48 @@ class BrandingValidationTest(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("contenido del tarball difiere del original", proc.stderr)
 
+    def test_reproducible_builder_check_passes(self):
+        proc = subprocess.run(
+            [sys.executable, str(self.root / "scripts/build_tarballs.py"), "--check"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.stdout.count("OK: reproducible"), 3)
+
+    def test_reproducible_builder_detects_stale_package_file(self):
+        target = self.root / "packages/branding/zankouria-branding/calamares/stylesheet.qss"
+        target.write_text(target.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, str(self.root / "scripts/build_tarballs.py"), "--check"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("no reproducible o desactualizado", proc.stderr + proc.stdout)
+        validated = self.validate()
+        self.assertNotEqual(validated.returncode, 0)
+
+    def test_tarball_includes_calamares_branding_assets(self):
+        import tarfile
+
+        tarball = (
+            self.root
+            / "packages/branding/zankouria-branding/zankouria-branding-0.1.0.tar.gz"
+        )
+        with tarfile.open(tarball, "r:gz") as archive:
+            names = {member.name for member in archive.getmembers()}
+        for filename in (
+            "branding.desc", "stylesheet.qss", "logo.png", "icon.png",
+            "welcome.png", "wallpaper.png",
+        ):
+            self.assertIn(
+                f"zankouria-branding-0.1.0/calamares/{filename}",
+                names,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

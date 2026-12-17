@@ -1,50 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
 
 <defs>
-  <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#D5D7E0"/>
-    <stop offset="1" stop-color="#9EA2B5"/>
+  <linearGradient id="zbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14131B"/><stop offset="0.52" stop-color="#201D29"/><stop offset="1" stop-color="#14131B"/></linearGradient>
+  <linearGradient id="zstrand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ECEAF2"/><stop offset="0.5" stop-color="#B9B5C6"/><stop offset="1" stop-color="#B6A6D0"/></linearGradient>
+  <linearGradient id="zpanel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2C2638"/><stop offset="1" stop-color="#201D29"/></linearGradient>
+  <linearGradient id="zcrimson" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#C44260"/>
+    <stop offset="1" stop-color="#A92D4B"/>
   </linearGradient>
-  <linearGradient id="crimson" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#C64B65"/>
-    <stop offset="1" stop-color="#A8324C"/>
-  </linearGradient>
-  <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#856A9F"/>
-    <stop offset="1" stop-color="#A8324C"/>
-  </linearGradient>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#14121A"/>
-    <stop offset="0.55" stop-color="#1E1927"/>
-    <stop offset="1" stop-color="#0C0A10"/>
-  </linearGradient>
-  <linearGradient id="lightbg" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#F0EDF2"/>
-    <stop offset="1" stop-color="#E3DEE8"/>
-  </linearGradient>
-  <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-    <stop offset="0" stop-color="#A8324C" stop-opacity="0.55"/>
-    <stop offset="1" stop-color="#A8324C" stop-opacity="0"/>
+  <radialGradient id="zglowv" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#75608F" stop-opacity="0.55"/>
+    <stop offset="1" stop-color="#75608F" stop-opacity="0"/>
   </radialGradient>
-  <radialGradient id="glowv" cx="0.5" cy="0.5" r="0.5">
-    <stop offset="0" stop-color="#856A9F" stop-opacity="0.5"/>
-    <stop offset="1" stop-color="#856A9F" stop-opacity="0"/>
+  <radialGradient id="zglowc" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#A92D4B" stop-opacity="0.45"/>
+    <stop offset="1" stop-color="#A92D4B" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="zglowb" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#DCA8C2" stop-opacity="0.32"/>
+    <stop offset="1" stop-color="#DCA8C2" stop-opacity="0"/>
   </radialGradient>
 </defs>
 
-<rect width="3840" height="2160" fill="url(#bg)"/>
+<rect width="3840" height="2160" fill="url(#zbg)"/>
 
-
-
-  <g fill="none" stroke="#D5D7E0" stroke-opacity="0.45" stroke-width="2">
-    <path d="M2227 389 L3149 389 L3610 907 L2688 907 Z"/>
-    <path d="M2150 1253 L3072 1253 L2611 1771 L1690 1771 Z"/>
-  </g>
-  <path d="M3149 389 L2688 907"
-        stroke="#C64B65" stroke-width="4" opacity="0.85"/>
-  <path d="M2150 1253 L2611 1771"
-        stroke="#856A9F" stroke-width="3" opacity="0.8"/>
-  <circle cx="3149" cy="389" r="6" fill="#B49A68" opacity="0.8"/>
-  <circle cx="2611" cy="1771" r="6" fill="#B49A68" opacity="0.8"/>
-
+  <circle cx="3149" cy="648" r="907" fill="url(#zglowv)" opacity="0.22"/>
+<g fill="none" stroke-linecap="round">
+  <path d="M 3686 302 C 3072 346, 2842 691, 2381 1037 S 1766 1685, 922 1512"
+        stroke="url(#zstrand)" stroke-width="10" opacity="0.38"/>
+  <path d="M 3533 173 C 2995 302, 2726 562, 2266 864"
+        stroke="#B6A6D0" stroke-width="4" opacity="0.24"/>
+  <path d="M 3226 1253 C 3379 1426, 3379 1642, 3072 1814"
+        stroke="url(#zcrimson)" stroke-width="17" opacity="0.78"/>
+</g>
+<g fill="none">
+  <rect x="2942" y="518" width="259" height="259"
+        transform="rotate(45 3072 648)" stroke="#B6A6D0" stroke-width="5" opacity="0.34"/>
+  <rect x="3003" y="579" width="138" height="138"
+        transform="rotate(45 3072 648)" stroke="#75608F" stroke-width="4" opacity="0.30"/>
+</g>
+<ellipse cx="3149" cy="1296" rx="17" ry="10"
+         transform="rotate(-28 3149 1296)" fill="#DCA8C2" opacity="0.72"/>
+<circle cx="2803" cy="994" r="9" fill="#ECEAF2" opacity="0.38"/>
 </svg>

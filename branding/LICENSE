@@ -2,13 +2,22 @@ Zankouria Linux branding assets
 Copyright (C) 2026 Zankouria Linux contributors
 SPDX-License-Identifier: CC-BY-SA-4.0
 
-Los recursos originales de este repositorio (SVG, PNG exportados, previews
-generados, paletas, configuraciones de tema, QML, JS y esquemas de color) son
-obras originales del proyecto Zankouria Linux y se distribuyen bajo Creative
-Commons Attribution-ShareAlike 4.0 International.
+Los recursos originales de este repositorio (SVG y PNG de wallpapers, paletas,
+configuraciones de tema, QML, JS, hojas de estilo, esquemas de color, assets de
+Calamares derivados de recursos propios y previews generados) son obras
+originales del proyecto Zankouria Linux y se distribuyen bajo Creative Commons
+Attribution-ShareAlike 4.0 International.
 
-Los SVG se generan con branding/generate.py; los PNG con branding/export.sh
-(rsvg-convert) y branding/generate_previews.py (Pillow) a partir de esos SVG.
+Los wallpapers son una interpretación de diseño original inspirada en la
+paleta Zankou (cabello plateado, vestimenta oscura, lavanda/violetas y
+carmesí/rosados); no reproducen ni copian artwork protegido de Neverness to
+Everness ni de otras obras. Los SVG de wallpapers se generan con
+branding/generate.py; los PNG con branding/export.sh (rsvg-convert) y
+branding/generate_previews.py (Pillow) a partir de esos SVG. Los logos
+aprobados (symbol, logo-*, app-icon, installer, boot y sus exportaciones) se
+conservan intactos como activos aprobados del proyecto; su arte propio no se
+utiliza para introducir colores ajenos en la interfaz.
+
 No se han copiado recursos gráficos de Arch Linux ni de otras distribuciones.
 Los componentes QML de Breeze que enlaza el tema SDDM y los temas de iconos y
 cursores Breeze son dependencias externas instaladas por el sistema (GPL/LGPL

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import colorsys
 import hashlib
 import json
 import os
@@ -14,8 +15,11 @@ import struct
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from collections import OrderedDict
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 KDE_THEME = Path("packages/branding/zankouria-kde-theme")
@@ -30,6 +34,103 @@ EXPECTED_LICENSE = "CC-BY-SA-4.0"
 TEXT_MIN = 4.5
 NON_TEXT_MIN = 3.0
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+# Sistema Visual Zankou: tokens canónicos del brief (fuente de verdad).
+CANONICAL = {
+    "Night Ink": "#14131B",
+    "Obsidian Plum": "#201D29",
+    "Raised Plum": "#2C2638",
+    "Pearl": "#ECEAF2",
+    "Silver Mist": "#B9B5C6",
+    "Lavender Mist": "#B6A6D0",
+    "Amethyst": "#75608F",
+    "Deep Violet": "#493651",
+    "Crimson": "#A92D4B",
+    "Scarlet": "#C44260",
+    "Blossom": "#DCA8C2",
+    "Canvas": "#F4F1F7",
+    "Surface": "#FFFFFF",
+    "Surface Secondary": "#ECE7F1",
+    "Primary Text": "#211D29",
+    "Secondary Text": "#62596E",
+    "Border": "#D7D0E1",
+}
+DERIVED = {
+    "error.dark": "#F293A8",
+    "warning.dark": "#DCA8C2",
+    "success.dark": "#86D6B8",
+    "error.light": "#94213D",
+    "warning.light": "#7D2A50",
+    "success.light": "#1E6152",
+    "disabled.light": "#A098AC",
+    "terminal.bg.intense": "#0F0E15",
+    "konsole.red": "#F293A8",
+    "konsole.red.faint": "#D9758C",
+    "konsole.red.intense": "#FFB3C2",
+    "konsole.green": "#86D6B8",
+    "konsole.green.faint": "#6FC2A3",
+    "konsole.green.intense": "#A6E8CF",
+    "konsole.pink": "#DCA8C2",
+    "konsole.pink.faint": "#C48FAA",
+    "konsole.pink.intense": "#F2C4DA",
+    "konsole.blue": "#A9B8F0",
+    "konsole.blue.faint": "#8E9CD4",
+    "konsole.blue.intense": "#C7D2FF",
+    "konsole.magenta": "#C99BD4",
+    "konsole.magenta.faint": "#AE81BB",
+    "konsole.magenta.intense": "#E3BCEB",
+    "konsole.cyan": "#8FC7E8",
+    "konsole.cyan.faint": "#75ADCF",
+    "konsole.cyan.intense": "#B3DEF6",
+}
+FORBIDDEN_HEX = {
+    # Paleta Obsidian/Crimson/Amethyst + Gold retirada y tintes antiguos.
+    "#14121A", "#1E1927", "#302B38", "#0C0A10", "#3A3444",
+    "#A8324C", "#C64B65", "#8E2A42", "#856A9F", "#D5D7E0", "#9EA2B5",
+    "#F0EDF2", "#E3DEE8", "#B49A68", "#B77D95", "#D99AAE", "#D693A8",
+    "#C4B3DB", "#5A5266", "#CFC8D8", "#6B4C86", "#9C253D", "#665000",
+    "#155C3D", "#F2C14E", "#E5B85A", "#D2A448", "#F26D6D", "#5BD6A2",
+    "#22404A", "#2B5F6B", "#7BC8E8", "#69B4D5", "#A3DFF6", "#8AB4F8",
+    "#79A2E6", "#B3CEFF", "#FF9A9A", "#E06060", "#D99AAE",
+}
+ALLOWED_WALLPAPER = set(CANONICAL.values())
+ALLOWED_SPLASH = set(CANONICAL.values()) | set(DERIVED.values()) | {"#FFFFFF", "#000000"}
+
+
+def normalize_hex(value: str) -> str:
+    value = value.upper()
+    if len(value) == 9:  # QML #AARRGGBB
+        value = "#" + value[3:]
+    return value
+
+
+def hex_to_rgb(value: str) -> tuple[int, int, int]:
+    value = normalize_hex(value).lstrip("#")
+    return (int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16))
+
+
+def is_yellow_or_gold(value: str) -> bool:
+    red, green, blue = (channel / 255 for channel in hex_to_rgb(value))
+    hue, lightness, saturation = colorsys.rgb_to_hls(red, green, blue)
+    degrees = hue * 360
+    return (
+        25.0 <= degrees <= 75.0
+        and saturation >= 0.22
+        and 0.10 <= lightness <= 0.92
+    )
+
+
+def assert_no_forbidden_colors(path: Path, allowed: set[str] | None = None) -> None:
+    text = path.read_text(encoding="utf-8")
+    for match in re.finditer(r"#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?\b", text):
+        raw = match.group(0)
+        color = normalize_hex(raw)
+        if color in FORBIDDEN_HEX or is_yellow_or_gold(color):
+            fail(f"color prohibido (amarillo/dorado o paleta antigua) en {path}: {raw}")
+        if allowed is not None and color not in allowed:
+            fail(f"color fuera de la paleta canónica en {path}: {raw}")
+    if path.suffix != ".md" and "gold" in text.lower():
+        fail(f"referencia a Gold/dorado en activo activo {path}")
 
 
 class ThemeError(Exception):
@@ -218,8 +319,261 @@ def validate_color_schemes(
             check_contrast(
                 rows, scheme, "WM", bg_key, bg, fg_key, fg, TEXT_MIN, "text"
             )
+    validate_canonical_schemes(parsed)
     validate_skel(root, parsed["ZankouriaDark"])
     return parsed, names
+
+
+EXPECTED_SCHEME_TOKENS: dict[str, dict[tuple[str, ...], str]] = {
+    "ZankouriaDark": {
+        ("Colors:Window", "BackgroundNormal"): "#14131B",
+        ("Colors:Window", "BackgroundAlternate"): "#201D29",
+        ("Colors:Window", "ForegroundNormal"): "#ECEAF2",
+        ("Colors:Window", "ForegroundInactive"): "#B9B5C6",
+        ("Colors:Window", "ForegroundActive"): "#DCA8C2",
+        ("Colors:Window", "ForegroundLink"): "#DCA8C2",
+        ("Colors:Window", "ForegroundVisited"): "#B6A6D0",
+        ("Colors:Window", "ForegroundNegative"): "#F293A8",
+        ("Colors:Window", "ForegroundNeutral"): "#DCA8C2",
+        ("Colors:Window", "ForegroundPositive"): "#86D6B8",
+        ("Colors:Window", "DecorationFocus"): "#B6A6D0",
+        ("Colors:Window", "DecorationHover"): "#DCA8C2",
+        ("Colors:View", "BackgroundNormal"): "#201D29",
+        ("Colors:View", "BackgroundAlternate"): "#14131B",
+        ("Colors:Button", "BackgroundNormal"): "#2C2638",
+        ("Colors:Button", "BackgroundAlternate"): "#201D29",
+        ("Colors:Selection", "BackgroundNormal"): "#A92D4B",
+        ("Colors:Selection", "BackgroundAlternate"): "#493651",
+        ("Colors:Selection", "ForegroundNormal"): "#FFFFFF",
+        ("Colors:Selection", "ForegroundInactive"): "#ECEAF2",
+        ("Colors:Tooltip", "BackgroundNormal"): "#2C2638",
+        ("Colors:Complementary", "BackgroundNormal"): "#493651",
+        ("Colors:Complementary", "BackgroundAlternate"): "#201D29",
+        ("Colors:Header", "BackgroundNormal"): "#201D29",
+        ("Colors:Header", "BackgroundAlternate"): "#14131B",
+        ("Colors:Header", "Inactive", "BackgroundNormal"): "#14131B",
+        ("WM", "activeBackground"): "#201D29",
+        ("WM", "activeForeground"): "#ECEAF2",
+        ("WM", "activeBlend"): "#A92D4B",
+        ("WM", "inactiveBackground"): "#14131B",
+        ("WM", "inactiveForeground"): "#B9B5C6",
+    },
+    "ZankouriaLight": {
+        ("Colors:Window", "BackgroundNormal"): "#F4F1F7",
+        ("Colors:Window", "BackgroundAlternate"): "#ECE7F1",
+        ("Colors:Window", "ForegroundNormal"): "#211D29",
+        ("Colors:Window", "ForegroundInactive"): "#62596E",
+        ("Colors:Window", "ForegroundActive"): "#A92D4B",
+        ("Colors:Window", "ForegroundLink"): "#A92D4B",
+        ("Colors:Window", "ForegroundVisited"): "#493651",
+        ("Colors:Window", "ForegroundNegative"): "#94213D",
+        ("Colors:Window", "ForegroundNeutral"): "#7D2A50",
+        ("Colors:Window", "ForegroundPositive"): "#1E6152",
+        ("Colors:Window", "DecorationFocus"): "#A92D4B",
+        ("Colors:Window", "DecorationHover"): "#C44260",
+        ("Colors:View", "BackgroundNormal"): "#FFFFFF",
+        ("Colors:View", "BackgroundAlternate"): "#F4F1F7",
+        ("Colors:Button", "BackgroundNormal"): "#ECE7F1",
+        ("Colors:Button", "BackgroundAlternate"): "#F4F1F7",
+        ("Colors:Selection", "BackgroundNormal"): "#A92D4B",
+        ("Colors:Selection", "BackgroundAlternate"): "#493651",
+        ("Colors:Selection", "ForegroundNormal"): "#FFFFFF",
+        ("Colors:Tooltip", "BackgroundNormal"): "#ECE7F1",
+        ("Colors:Complementary", "BackgroundNormal"): "#493651",
+        ("Colors:Complementary", "BackgroundAlternate"): "#201D29",
+        ("Colors:Header", "BackgroundNormal"): "#ECE7F1",
+        ("Colors:Header", "BackgroundAlternate"): "#F4F1F7",
+        ("Colors:Header", "Inactive", "BackgroundNormal"): "#F4F1F7",
+        ("WM", "activeBackground"): "#ECE7F1",
+        ("WM", "activeForeground"): "#211D29",
+        ("WM", "activeBlend"): "#A92D4B",
+        ("WM", "inactiveBackground"): "#F4F1F7",
+        ("WM", "inactiveForeground"): "#62596E",
+    },
+}
+
+
+def validate_canonical_schemes(
+    parsed: dict[str, OrderedDict[tuple[str, ...], OrderedDict[str, str]]]
+) -> None:
+    for scheme, expected in EXPECTED_SCHEME_TOKENS.items():
+        data = parsed[scheme]
+        for token_path, expected_value in expected.items():
+            group = tuple(token_path[:-1])
+            key = token_path[-1]
+            section = data.get(group)
+            if section is None or key not in section:
+                fail(f"{scheme}: falta token {group!r}/{key}")
+            actual = rgb_hex(parse_rgb(section[key], f"{scheme}:{group}:{key}"))
+            if actual != expected_value:
+                fail(
+                    f"{scheme}: token canónico incorrecto en {group}/{key}: "
+                    f"{actual} != {expected_value}"
+                )
+
+
+def validate_docs_and_palette(root: Path) -> None:
+    palette_doc = root / "branding/palette.md"
+    design_doc = root / "docs/ZANKOU_DESIGN_SYSTEM.md"
+    for path in (palette_doc, design_doc):
+        if not path.is_file():
+            fail(f"falta documentación de paleta: {path.relative_to(root)}")
+        text = path.read_text(encoding="utf-8")
+        for name, value in CANONICAL.items():
+            if name not in text or value not in text:
+                fail(f"{path.relative_to(root)}: falta token canónico {name} {value}")
+        allowed = set(CANONICAL.values()) | set(DERIVED.values()) | {"#FFFFFF"}
+        assert_no_forbidden_colors(path, allowed)
+    for required in (
+        "WCAG 2.2",
+        "Crimson",
+        "#A92D4B",
+        "Night Ink",
+        "#14131B",
+        "Blossom",
+        "#DCA8C2",
+    ):
+        if required not in design_doc.read_text(encoding="utf-8"):
+            fail(f"docs/ZANKOU_DESIGN_SYSTEM.md: falta {required!r}")
+
+
+def active_color_paths(root: Path) -> list[Path]:
+    paths = [
+        root / KDE_THEME / "ZankouriaDark.colors",
+        root / KDE_THEME / "ZankouriaLight.colors",
+        root / KDE_THEME / "skel/kdeglobals",
+        root / KDE_THEME / "skel/plasmarc",
+        root / KDE_THEME / "konsole/Zankouria.colorscheme",
+        root / KDE_THEME / "autostart/zankouria-theme.desktop",
+        root / KDE_THEME / "desktoptheme/metadata.json",
+        root / KDE_THEME / "bin/zankouria-theme-apply",
+        root / BRANDING_PKG / "sddm/theme.conf",
+        root / BRANDING_PKG / "sddm/metadata.desktop",
+        root / BRANDING_PKG / "sddm/10-zankouria-theme.conf",
+        root / BRANDING_PKG / "calamares/branding.desc",
+        root / BRANDING_PKG / "calamares/stylesheet.qss",
+        root / "branding/palette.md",
+        root / "docs/ZANKOU_DESIGN_SYSTEM.md",
+        root / "branding/generate.py",
+        root / "branding/generate_previews.py",
+        root / "branding/export.sh",
+    ]
+    paths.extend(sorted(root.glob("branding/wallpaper-*.svg")))
+    paths.extend(sorted((root / KDE_THEME / "look-and-feel").glob("**/*")))
+    paths.extend(sorted(root.glob("packages/branding/zankouria-wallpapers/metadata*.json")))
+    return [
+        p for p in paths
+        if p.is_file() and p.suffix.lower() not in (".png", ".jpg", ".jpeg")
+    ]
+
+
+def validate_active_palette(root: Path) -> None:
+    allowed_theme = set(CANONICAL.values()) | set(DERIVED.values()) | {"#FFFFFF"}
+    for path in active_color_paths(root):
+        rel = path.relative_to(root)
+        if path.suffix == ".svg":
+            assert_no_forbidden_colors(path, ALLOWED_WALLPAPER)
+        elif path.name == "Splash.qml":
+            assert_no_forbidden_colors(path, ALLOWED_SPLASH)
+        elif rel.as_posix().endswith("calamares/branding.desc") or rel.name == "stylesheet.qss":
+            assert_no_forbidden_colors(
+                path, set(CANONICAL.values()) | {"#FFFFFF"}
+            )
+        elif path.suffix == ".md":
+            assert_no_forbidden_colors(path, allowed_theme)
+        elif path == root / "branding/generate.py":
+            assert_no_forbidden_colors(path, set(CANONICAL.values()))
+        elif path.suffix in (".json", ".desktop", ".conf", ".colorscheme", ".colors") or path.name in (
+            "kdeglobals", "plasmarc", "defaults",
+        ):
+            assert_no_forbidden_colors(path, allowed_theme if path.name != "defaults" else allowed_theme)
+        else:
+            assert_no_forbidden_colors(path, allowed_theme)
+    # wallpapers SVG: XML válido y nombres esperados.
+    expected_svgs = {
+        "wallpaper-dark-16x9.svg",
+        "wallpaper-dark-16x10.svg",
+        "wallpaper-dark-21x9.svg",
+        "wallpaper-alt-16x9.svg",
+        "wallpaper-minimal-16x9.svg",
+        "wallpaper-light-16x9.svg",
+    }
+    found = {p.name for p in root.glob("branding/wallpaper-*.svg")}
+    if found != expected_svgs:
+        fail(f"wallpapers SVG inesperados: {sorted(found)!r}")
+    for name in sorted(expected_svgs):
+        path = root / "branding" / name
+        try:
+            ET.parse(path)
+        except ET.ParseError as exc:
+            fail(f"wallpaper SVG inválido {name}: {exc}")
+    # El script de primer inicio no debe usar root, GNOME ni comandos prohibidos.
+    apply_text = (root / KDE_THEME / "bin/zankouria-theme-apply").read_text(encoding="utf-8")
+    for forbidden in ("sudo", "pkexec", "gsettings", "dconf", "X-GNOME", "gnome"):
+        if re.search(rf"\b{re.escape(forbidden)}\b", apply_text, re.IGNORECASE):
+            fail(f"zankouria-theme-apply contiene referencia prohibida: {forbidden}")
+    if "/etc/" in apply_text:
+        fail("zankouria-theme-apply no debe escribir rutas de sistema /etc/")
+
+
+def validate_calamares(root: Path) -> None:
+    calamares = root / BRANDING_PKG / "calamares"
+    required = {
+        "branding.desc", "stylesheet.qss", "logo.png", "icon.png",
+        "welcome.png", "wallpaper.png",
+    }
+    present = {p.name for p in calamares.iterdir() if p.is_file()} if calamares.is_dir() else set()
+    missing = required - present
+    if missing:
+        fail(f"faltan assets de Calamares en {BRANDING_PKG / 'calamares'}: {sorted(missing)!r}")
+    try:
+        desc = yaml.safe_load((calamares / "branding.desc").read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        fail(f"branding.desc YAML inválido: {exc}")
+    if not isinstance(desc, dict) or desc.get("componentName") != "zankouria":
+        fail("branding.desc debe declarar componentName: zankouria")
+    strings = desc.get("strings", {})
+    if strings.get("productName") != "Zankouria Linux":
+        fail("branding.desc productName debe ser Zankouria Linux")
+    images = desc.get("images", {})
+    for key in ("productLogo", "productIcon", "productWelcome", "productWallpaper"):
+        if not images.get(key):
+            fail(f"branding.desc falta images.{key}")
+        image_path = calamares / str(images[key])
+        if not image_path.is_file():
+            fail(f"branding.desc imagen inexistente: {images[key]}")
+    style = desc.get("style", {})
+    style_expected = {
+        "SidebarBackground": "#14131B",
+        "SidebarText": "#ECEAF2",
+        "SidebarTextCurrent": "#FFFFFF",
+        "SidebarBackgroundCurrent": "#C44260",
+    }
+    for key, expected in style_expected.items():
+        if normalize_hex(str(style.get(key, ""))) != expected:
+            fail(f"branding.desc style.{key} debe ser {expected}")
+    def style_rgb(key: str) -> tuple[int, int, int]:
+        return hex_to_rgb(str(style[key]))
+    eye = contrast_ratio(style_rgb("SidebarText"), style_rgb("SidebarBackground"))
+    if eye + 1e-9 < TEXT_MIN:
+        fail(f"Calamares sidebar text contrast insuficiente: {eye:.2f}:1")
+    eye_current = contrast_ratio(style_rgb("SidebarTextCurrent"), style_rgb("SidebarBackgroundCurrent"))
+    if eye_current + 1e-9 < TEXT_MIN:
+        fail(f"Calamares sidebar current text contrast insuficiente: {eye_current:.2f}:1")
+    state_diff = contrast_ratio(style_rgb("SidebarBackgroundCurrent"), style_rgb("SidebarBackground"))
+    if state_diff + 1e-9 < NON_TEXT_MIN:
+        fail(f"Calamares sidebar current state contrast insuficiente: {state_diff:.2f}:1")
+    assert_no_forbidden_colors(calamares / "branding.desc", set(CANONICAL.values()))
+    assert_no_forbidden_colors(calamares / "stylesheet.qss", set(CANONICAL.values()) | {"#FFFFFF"})
+    if png_size(calamares / "logo.png", "calamares/logo.png") != (256, 256):
+        fail("calamares/logo.png debe ser 256x256")
+    if png_size(calamares / "icon.png", "calamares/icon.png") != (256, 256):
+        fail("calamares/icon.png debe ser 256x256")
+    if png_size(calamares / "wallpaper.png", "calamares/wallpaper.png") != (1920, 1080):
+        fail("calamares/wallpaper.png debe ser 1920x1080")
+    width, height = png_size(calamares / "welcome.png", "calamares/welcome.png")
+    if width < 300 or height < 100:
+        fail(f"calamares/welcome.png demasiado pequeño ({width}x{height})")
 
 
 def validate_skel(
@@ -355,6 +709,14 @@ def validate_konsole(root: Path, rows: list[dict[str, object]]) -> None:
             check_contrast(
                 rows, "Konsole", f"Konsole {key}", bg_key, bg, key, fg, TEXT_MIN, "text"
             )
+    if rgb_hex(backgrounds["Background"]) != "#14131B":
+        fail("Konsole Background debe ser Night Ink #14131B")
+    if rgb_hex(backgrounds["BackgroundFaint"]) != "#201D29":
+        fail("Konsole BackgroundFaint debe ser Obsidian Plum #201D29")
+    if rgb_hex(parse_rgb(data[("Foreground",)]["Color"], f"{path}:[Foreground]")) != "#ECEAF2":
+        fail("Konsole Foreground debe ser Pearl #ECEAF2")
+    if rgb_hex(parse_rgb(data[("Color3",)]["Color"], f"{path}:[Color3]")) != "#DCA8C2":
+        fail("Konsole Color3 debe ser Blossom #DCA8C2 (sin amarillo)")
 
 
 def validate_look_and_feel(root: Path, scheme_names: list[str], wallpaper_ids: set[str]) -> None:
@@ -517,6 +879,8 @@ def validate_sddm(root: Path) -> tuple[dict[str, str], dict[str, str]]:
         fail(f"SDDM theme.conf incompleto, faltan: {sorted(missing)!r}")
     if general["type"] != "image":
         fail("SDDM theme.conf type debe ser image")
+    if normalize_hex(general["color"]) != "#14131B":
+        fail("SDDM theme.conf color debe ser Night Ink #14131B")
     if general["showlogo"] not in ("shown", "hidden"):
         fail("SDDM theme.conf showlogo inválido")
     if general["showClock"] not in ("true", "false"):
@@ -718,6 +1082,15 @@ def validate_staging(
                 fail(f"SDDM debe instalar {rel} como archivo propio (no enlace a Breeze)")
         require_file(sddm_general["logo"].lstrip("/"), "SDDM logo")
         require_file(sddm_general["background"].lstrip("/"), "SDDM background")
+        calamares_prefix = "usr/share/calamares/branding/zankouria/"
+        for filename in (
+            "branding.desc", "stylesheet.qss", "logo.png", "icon.png",
+            "welcome.png", "wallpaper.png",
+        ):
+            entry = require_file(calamares_prefix + filename, "Calamares branding")
+            master = root / BRANDING_PKG / "calamares" / filename
+            if entry["path"].read_bytes() != master.read_bytes():
+                fail(f"asset Calamares instalado difiere de {master.relative_to(root)}")
         sddm_conf = "etc/sddm.conf.d/10-zankouria-theme.conf"
         require_file(sddm_conf, "backup SDDM")
         for backup in ("etc/sddm.conf.d/10-zankouria-theme.conf",):
@@ -874,9 +1247,12 @@ def generate_report(path: Path, rows: list[dict[str, object]]) -> None:
         "- `Color0` y `Color0Faint` de Konsole son el negro ANSI (fondo/relleno), no texto.",
         "- Los colores sintetizados por `[ColorEffects:Disabled]` de KDE quedan exentos como",
         "  estado deshabilitado; la paleta prohíbe usarlos para información necesaria.",
-        "- `Ruby/Obsidian` (4.06:1) y `Crimson/Obsidian` (2.85:1) no se usan como",
-        "  primer plano de texto en los esquemas; Ruby queda para texto grande/UI y",
-        "  Crimson para rellenos.",
+        "- `Crimson/Night Ink` (2.78:1) no se usa como primer plano de texto oscuro;",
+        "  Crimson queda para rellenos con texto blanco/Pearl (6.64:1 / 5.57:1).",
+        "- `Scarlet` no se usa como texto normal en Light ni como foco sobre Raised Plum;",
+        "  se reserva a rellenos activos con texto blanco y hover decorativo (>=3:1).",
+        "- `Blossom` no se usa como texto sobre fondos claros; en Dark es texto activo/enlace.",
+        "- Ningún token amarillo/dorado existe en el Sistema Visual Zankou.",
         "",
     ]
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -891,6 +1267,11 @@ def run(root: Path, report: Path | None = None) -> None:
     print(f"OK: contraste de color schemes ({len(rows)} pares)")
     validate_konsole(root, rows)
     print("OK: esquema de Konsole")
+    validate_docs_and_palette(root)
+    validate_active_palette(root)
+    print("OK: paleta canónica Zankou sin amarillo/dorado")
+    validate_calamares(root)
+    print("OK: assets de Calamares")
     wallpaper_ids = validate_wallpapers_metadata(root)
     validate_master_wallpaper_exports(root)
     print("OK: metadatos y exports de wallpapers")

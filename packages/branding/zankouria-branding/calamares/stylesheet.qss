@@ -1,0 +1,110 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Zankouria Linux contributors
+ * SPDX-License-Identifier: CC-BY-SA-4.0
+ *
+ * Hoja de estilo de Calamares para el Sistema Visual Zankou.
+ * Paleta canónica: Night Ink, Obsidian Plum, Raised Plum, Pearl, Silver Mist,
+ * Lavender Mist, Amethyst, Deep Violet, Crimson, Scarlet y Blossom.
+ */
+
+QWidget {
+    background-color: #14131B;
+    color: #ECEAF2;
+    selection-background-color: #C44260;
+    selection-color: #FFFFFF;
+}
+
+QPushButton {
+    background-color: #2C2638;
+    color: #ECEAF2;
+    border: 1px solid #B6A6D0;
+    border-radius: 6px;
+    padding: 6px 14px;
+}
+
+QPushButton:hover {
+    background-color: #493651;
+    border-color: #DCA8C2;
+}
+
+QPushButton:focus {
+    border: 2px solid #DCA8C2;
+}
+
+QPushButton:disabled {
+    background-color: #201D29;
+    color: #B9B5C6;
+    border-color: #2C2638;
+}
+
+QPushButton:pressed {
+    background-color: #A92D4B;
+    border-color: #DCA8C2;
+}
+
+QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QComboBox {
+    background-color: #201D29;
+    color: #ECEAF2;
+    border: 1px solid #B6A6D0;
+    border-radius: 4px;
+    padding: 4px 6px;
+}
+
+QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QComboBox:focus {
+    border: 2px solid #DCA8C2;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #201D29;
+    color: #ECEAF2;
+    selection-background-color: #C44260;
+    selection-color: #FFFFFF;
+}
+
+QLabel {
+    background-color: transparent;
+    color: #ECEAF2;
+}
+
+QLabel:disabled {
+    color: #B9B5C6;
+}
+
+QCheckBox, QRadioButton {
+    background-color: transparent;
+    color: #ECEAF2;
+}
+
+QProgressBar {
+    background-color: #201D29;
+    color: #ECEAF2;
+    border: 1px solid #493651;
+    border-radius: 4px;
+}
+
+QProgressBar::chunk {
+    background-color: #A92D4B;
+}
+
+QScrollBar:vertical, QScrollBar:horizontal {
+    background-color: #201D29;
+}
+
+QScrollBar::handle:vertical, QScrollBar::handle:horizontal {
+    background-color: #B6A6D0;
+    border-radius: 4px;
+}
+
+QToolTip {
+    background-color: #2C2638;
+    color: #ECEAF2;
+    border: 1px solid #B6A6D0;
+}
+
+#sidebarApp {
+    background-color: #14131B;
+}
+
+#logoApp {
+    background-color: transparent;
+}

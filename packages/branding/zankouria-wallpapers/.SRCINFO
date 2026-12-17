@@ -6,6 +6,6 @@ pkgbase = zankouria-wallpapers
 	arch = any
 	license = CC-BY-SA-4.0
 	source = zankouria-wallpapers-0.1.0.tar.gz
-	sha256sums = 9ddfad911ec902f63df85bb7d9f02b94680916312798152c02ac97f68747b2fd
+	sha256sums = e4b943f43998157ab022eec5b4b184885d09692c862910d023bc621daee9fcb2
 
 pkgname = zankouria-wallpapers

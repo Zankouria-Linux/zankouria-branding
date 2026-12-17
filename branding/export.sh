@@ -31,4 +31,12 @@ rsvg-convert -w 1920 -h 1080 wallpaper-minimal-16x9.svg -o exports/wallpaper-min
 rsvg-convert -w 3840 -h 2160 wallpaper-light-16x9.svg -o exports/wallpaper-light-3840x2160.png
 rsvg-convert -w 1920 -h 1080 wallpaper-light-16x9.svg -o exports/wallpaper-light-1920x1080.png
 
-echo "Exportados $(find exports -name '*.png' | wc -l) PNG"
+# Assets de Calamares (marca y wallpaper Zankou); los consume zankouria-calamares-config.
+calamares="$(cd .. && pwd)/packages/branding/zankouria-branding/calamares"
+mkdir -p "$calamares"
+rsvg-convert -w 256 -h 256 app-icon.svg -o "$calamares/logo.png"
+rsvg-convert -w 256 -h 256 app-icon.svg -o "$calamares/icon.png"
+rsvg-convert -w 512 logo-horizontal.svg -o "$calamares/welcome.png"
+rsvg-convert -w 1920 -h 1080 wallpaper-dark-16x9.svg -o "$calamares/wallpaper.png"
+
+echo "Exportados $(find exports -name '*.png' | wc -l) PNG y assets de Calamares"
