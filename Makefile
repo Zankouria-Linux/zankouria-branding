@@ -5,7 +5,9 @@ SHELL := /bin/bash
 validate:
 	@set -euo pipefail; \
 	bash -n branding/export.sh; \
+	sh -n packages/branding/zankouria-kde-theme/bin/zankouria-theme-apply; \
 	python3 tests/ci/validate_branding.py; \
+	python3 tests/ci/validate_theme.py; \
 	for f in branding/LICENSE branding/palette.md \
 		branding/logo-horizontal.svg branding/logo-vertical.svg \
 		branding/symbol.svg branding/app-icon.svg \

@@ -1,0 +1,13 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Zankouria Linux contributors"
+      }
+    ],
+    "Description": "Fondo claro Zankouria Linux",
+    "Id": "ZankouriaLight",
+    "License": "CC-BY-SA-4.0",
+    "Name": "Zankouria Light"
+  }
+}

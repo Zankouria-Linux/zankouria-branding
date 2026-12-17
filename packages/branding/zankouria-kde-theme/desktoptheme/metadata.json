@@ -9,5 +9,6 @@
     "Id": "Zankouria",
     "License": "CC-BY-SA-4.0",
     "Name": "Zankouria"
-  }
+  },
+  "X-Plasma-API": "5.0"
 }

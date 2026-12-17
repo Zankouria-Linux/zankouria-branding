@@ -1,0 +1,13 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Zankouria Linux contributors"
+      }
+    ],
+    "Description": "Fondo minimalista oscuro Zankouria Linux",
+    "Id": "ZankouriaMinimal",
+    "License": "CC-BY-SA-4.0",
+    "Name": "Zankouria Minimal"
+  }
+}

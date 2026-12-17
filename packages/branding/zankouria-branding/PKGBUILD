@@ -7,10 +7,10 @@ pkgdesc="Zankouria Linux logos, icons and login branding"
 arch=('any')
 url="https://zankouria.example"
 license=('CC-BY-SA-4.0')
-depends=('breeze' 'sddm' 'plasma-desktop' 'hicolor-icon-theme')
+depends=('breeze' 'sddm' 'plasma-desktop' 'hicolor-icon-theme' 'zankouria-wallpapers')
 backup=('etc/sddm.conf.d/10-zankouria-theme.conf')
 source=('zankouria-branding-0.1.0.tar.gz')
-sha256sums=('b0cc8160f6a935eb025d5dfa2421dcab9f863ecb8e1735eb0990b3f6eb31206c')
+sha256sums=('f874752a31dd6fcb361e870b9d759f58a7963be5ca245d5fc21141ed5f76fbb3')
 
 package() {
     local src="$srcdir/zankouria-branding-0.1.0"
@@ -27,12 +27,14 @@ package() {
     install -Dm644 "$src/branding/exports/zankouria-icon-512.png" \
         "$pkgdir/usr/share/pixmaps/zankouria.png"
 
-    # Tema SDDM: reutiliza los componentes QML de Breeze mediante enlaces.
+    # Tema SDDM: metadatos propios y componentes QML de Breeze mediante enlaces.
     local sddm="$pkgdir/usr/share/sddm/themes/zankouria"
     install -d "$sddm"
     install -m644 "$src/sddm/theme.conf" "$sddm/theme.conf"
+    install -m644 "$src/sddm/metadata.desktop" "$sddm/metadata.desktop"
+    install -m644 "$src/sddm/preview.png" "$sddm/preview.png"
     for f in Main.qml Background.qml KeyboardButton.qml Login.qml SessionButton.qml \
-             VirtualKeyboard.qml QtVirtualKeyboard.qml metadata.desktop preview.png; do
+             VirtualKeyboard.qml QtVirtualKeyboard.qml; do
         ln -s "../breeze/$f" "$sddm/$f"
     done
     ln -s ../breeze/faces "$sddm/faces"

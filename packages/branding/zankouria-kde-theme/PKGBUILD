@@ -7,10 +7,10 @@ pkgdesc="Zankouria Dark/Light color schemes and Plasma global theme"
 arch=('any')
 url="https://zankouria.example"
 license=('CC-BY-SA-4.0')
-depends=('plasma-desktop' 'breeze' 'plasma-workspace' 'glib2' 'libplasma')
-optdepends=('zankouria-wallpapers: fondo de escritorio Zankouria')
+depends=('plasma-desktop' 'breeze' 'plasma-workspace' 'glib2' 'libplasma' 'kconfig' 'zankouria-wallpapers' 'zankouria-branding')
+optdepends=('konsole: esquema de color Zankouria para Konsole')
 source=('zankouria-kde-theme-0.1.0.tar.gz')
-sha256sums=('156d23833dde98d13d1b26413a0537d481aace27819fec29db1996243bea86c9')
+sha256sums=('04cbc11b46d9ee7d37e6a553e0a6c88e7395effdb3c53f2919f8b4115216d0e6')
 
 package() {
     local src="$srcdir/zankouria-kde-theme-0.1.0"
@@ -19,9 +19,14 @@ package() {
     install -Dm644 "$src/ZankouriaLight.colors" \
         "$pkgdir/usr/share/color-schemes/ZankouriaLight.colors"
 
-    local laf="$pkgdir/usr/share/plasma/look-and-feel/org.zankouria.desktop"
-    install -Dm644 "$src/look-and-feel/org.zankouria.desktop/metadata.json" "$laf/metadata.json"
-    install -Dm644 "$src/look-and-feel/org.zankouria.desktop/contents/defaults" "$laf/contents/defaults"
+    local laf="$pkgdir/usr/share/plasma/look-and-feel"
+    for lnf in org.zankouria.desktop org.zankouria.light.desktop; do
+        install -d "$laf/$lnf"
+        cp -R "$src/look-and-feel/$lnf/." "$laf/$lnf/"
+        chmod -R u=rwX,go=rX "$laf/$lnf"
+        install -Dm644 "$src/branding/symbol.svg" \
+            "$laf/$lnf/contents/splash/images/symbol.svg"
+    done
 
     local style="$pkgdir/usr/share/plasma/desktoptheme/Zankouria"
     install -d "$style"
@@ -30,6 +35,8 @@ package() {
         ln -s "../default/$dir" "$style/$dir"
     done
 
+    install -Dm644 "$src/konsole/Zankouria.colorscheme" \
+        "$pkgdir/usr/share/konsole/Zankouria.colorscheme"
     install -Dm755 "$src/bin/zankouria-theme-apply" \
         "$pkgdir/usr/bin/zankouria-theme-apply"
     install -Dm644 "$src/autostart/zankouria-theme.desktop" \

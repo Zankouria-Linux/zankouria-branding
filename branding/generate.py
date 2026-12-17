@@ -128,7 +128,7 @@ def wallpaper(width: int, height: int, variant: str = "dark") -> str:
     alt = variant == "alt"
     bg = "url(#lightbg)" if light else "url(#bg)"
     line = GRAPHITE if light else SILVER
-    accent = CRIMSON if light else RUBY
+    accent = GOLD if alt else (CRIMSON if light else RUBY)
     violet = AMETHYST
     gold = GOLD
     cx = width * 0.72
@@ -156,6 +156,15 @@ def wallpaper(width: int, height: int, variant: str = "dark") -> str:
   <circle cx="{width*0.68:.0f}" cy="{height*0.82:.0f}" r="6" fill="{gold}" opacity="0.8"/>"""
     streak = "" if minimal else f"""
   <path d="M0 {height*0.72:.0f} L{width} {height*0.34:.0f}" stroke="{accent}" stroke-width="1.5" opacity="0.25"/>"""
+    # Variante alt: composición invertida en vertical y acento Gold para no duplicar el fondo oscuro.
+    if alt:
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
+{DEFS}
+<rect width="{width}" height="{height}" fill="{bg}"/>
+{grid}
+<g transform="translate(0,{height}) scale(1,-1)">{glow}{panels}{streak}</g>
+</svg>
+"""
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
 {DEFS}
 <rect width="{width}" height="{height}" fill="{bg}"/>

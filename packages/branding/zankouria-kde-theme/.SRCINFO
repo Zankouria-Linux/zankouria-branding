@@ -10,8 +10,11 @@ pkgbase = zankouria-kde-theme
 	depends = plasma-workspace
 	depends = glib2
 	depends = libplasma
-	optdepends = zankouria-wallpapers: fondo de escritorio Zankouria
+	depends = kconfig
+	depends = zankouria-wallpapers
+	depends = zankouria-branding
+	optdepends = konsole: esquema de color Zankouria para Konsole
 	source = zankouria-kde-theme-0.1.0.tar.gz
-	sha256sums = 156d23833dde98d13d1b26413a0537d481aace27819fec29db1996243bea86c9
+	sha256sums = 04cbc11b46d9ee7d37e6a553e0a6c88e7395effdb3c53f2919f8b4115216d0e6
 
 pkgname = zankouria-kde-theme

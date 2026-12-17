@@ -2,10 +2,16 @@ Zankouria Linux branding assets
 Copyright (C) 2026 Zankouria Linux contributors
 SPDX-License-Identifier: CC-BY-SA-4.0
 
-Los archivos de este directorio (logo.svg, wallpaper.svg, palette.md) son obras
-originales del proyecto Zankouria Linux y se distribuyen bajo Creative Commons
-Attribution-ShareAlike 4.0 International.
+Los recursos originales de este repositorio (SVG, PNG exportados, previews
+generados, paletas, configuraciones de tema, QML, JS y esquemas de color) son
+obras originales del proyecto Zankouria Linux y se distribuyen bajo Creative
+Commons Attribution-ShareAlike 4.0 International.
+
+Los SVG se generan con branding/generate.py; los PNG con branding/export.sh
+(rsvg-convert) y branding/generate_previews.py (Pillow) a partir de esos SVG.
+No se han copiado recursos gráficos de Arch Linux ni de otras distribuciones.
+Los componentes QML de Breeze que enlaza el tema SDDM y los temas de iconos y
+cursores Breeze son dependencias externas instaladas por el sistema (GPL/LGPL
+según corresponda); este repositorio no redistribuye sus archivos.
 
 Texto completo: https://creativecommons.org/licenses/by-sa/4.0/legalcode
-
-No se han copiado recursos gráficos de Arch Linux ni de otras distribuciones.
