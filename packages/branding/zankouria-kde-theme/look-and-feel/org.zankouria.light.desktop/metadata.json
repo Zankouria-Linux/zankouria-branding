@@ -1,0 +1,15 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Zankouria Linux contributors"
+      }
+    ],
+    "Description": "Zankouria Light: base Breeze con esquema claro, fondo, splash e identidad Zankouria",
+    "Id": "org.zankouria.light.desktop",
+    "License": "CC-BY-SA-4.0",
+    "Name": "Zankouria Light",
+    "Version": "0.1.0"
+  }
+}

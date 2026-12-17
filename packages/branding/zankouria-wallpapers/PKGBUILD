@@ -9,22 +9,44 @@ url="https://zankouria.example"
 license=('CC-BY-SA-4.0')
 depends=()
 source=('zankouria-wallpapers-0.1.0.tar.gz')
-sha256sums=('8e31aa9d98919a02ee1b785affff3cfd2c98ce0930077f50a13a048cf7bf2d7e')
+sha256sums=('9ddfad911ec902f63df85bb7d9f02b94680916312798152c02ac97f68747b2fd')
 
 package() {
     local src="$srcdir/zankouria-wallpapers-0.1.0"
-    local w="$pkgdir/usr/share/wallpapers/Zankouria"
+    local wallpapers="$pkgdir/usr/share/wallpapers"
+    local w
+
+    w="$wallpapers/Zankouria"
     install -d "$w/contents/images"
+    install -Dm644 "$src/metadata.json" "$w/metadata.json"
     install -m644 "$src/branding/exports/wallpaper-dark-3840x2160.png" "$w/contents/images/3840x2160.png"
     install -m644 "$src/branding/exports/wallpaper-dark-2560x1440.png" "$w/contents/images/2560x1440.png"
     install -m644 "$src/branding/exports/wallpaper-dark-1920x1080.png" "$w/contents/images/1920x1080.png"
     install -m644 "$src/branding/exports/wallpaper-dark-2560x1600.png" "$w/contents/images/2560x1600.png"
     install -m644 "$src/branding/exports/wallpaper-dark-3440x1440.png" "$w/contents/images/3440x1440.png"
-    install -m644 "$src/branding/exports/wallpaper-alt-3840x2160.png" "$w/contents/images/3840x2160-alt.png"
-    install -m644 "$src/branding/exports/wallpaper-minimal-3840x2160.png" "$w/contents/images/3840x2160-minimal.png"
-    install -m644 "$src/branding/exports/wallpaper-light-3840x2160.png" "$w/contents/images/3840x2160-light.png"
     install -m644 "$src/branding/exports/wallpaper-dark-1920x1080.png" "$w/contents/screenshot.png"
-    install -Dm644 "$src/metadata.json" "$w/metadata.json"
+
+    w="$wallpapers/ZankouriaAlt"
+    install -d "$w/contents/images"
+    install -Dm644 "$src/metadata-alt.json" "$w/metadata.json"
+    install -m644 "$src/branding/exports/wallpaper-alt-3840x2160.png" "$w/contents/images/3840x2160.png"
+    install -m644 "$src/branding/exports/wallpaper-alt-1920x1080.png" "$w/contents/images/1920x1080.png"
+    install -m644 "$src/branding/exports/wallpaper-alt-1920x1080.png" "$w/contents/screenshot.png"
+
+    w="$wallpapers/ZankouriaMinimal"
+    install -d "$w/contents/images"
+    install -Dm644 "$src/metadata-minimal.json" "$w/metadata.json"
+    install -m644 "$src/branding/exports/wallpaper-minimal-3840x2160.png" "$w/contents/images/3840x2160.png"
+    install -m644 "$src/branding/exports/wallpaper-minimal-1920x1080.png" "$w/contents/images/1920x1080.png"
+    install -m644 "$src/branding/exports/wallpaper-minimal-1920x1080.png" "$w/contents/screenshot.png"
+
+    w="$wallpapers/ZankouriaLight"
+    install -d "$w/contents/images"
+    install -Dm644 "$src/metadata-light.json" "$w/metadata.json"
+    install -m644 "$src/branding/exports/wallpaper-light-3840x2160.png" "$w/contents/images/3840x2160.png"
+    install -m644 "$src/branding/exports/wallpaper-light-1920x1080.png" "$w/contents/images/1920x1080.png"
+    install -m644 "$src/branding/exports/wallpaper-light-1920x1080.png" "$w/contents/screenshot.png"
+
     install -Dm644 "$src/branding/LICENSE" \
         "$pkgdir/usr/share/licenses/zankouria-wallpapers/LICENSE"
 }
