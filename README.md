@@ -61,8 +61,9 @@ como excusa para introducir amarillo/dorado en la UI.
 - **SDDM**: `theme.conf` reutiliza los componentes QML de Breeze mediante
   enlaces y aporta `metadata.desktop`, `preview.png`, logo y fondo del paquete
   de wallpapers.
-- **Calamares**: `calamares/` contiene `branding.desc`, `stylesheet.qss`,
-  `logo.png`, `icon.png`, `welcome.png` y `wallpaper.png`; se instalan en
+- **Calamares**: `calamares/` contiene `branding.desc` (con `slideshow: []`
+  obligatorio para Calamares 3.4.3), `stylesheet.qss`, `logo.png`, `icon.png`,
+  `welcome.png` y `wallpaper.png`; se instalan en
   `/usr/share/calamares/branding/zankouria/` y los consume
   `zankouria-calamares-config` sin duplicar archivos.
 - **Primer inicio**: `zankouria-theme-apply` aplica color, estilo y wallpaper

@@ -331,6 +331,16 @@ class ThemeValidatorTest(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("componentName: zankouria", proc.stderr)
 
+    def test_calamares_missing_slideshow_rejected(self):
+        self.replace(
+            "packages/branding/zankouria-branding/calamares/branding.desc",
+            "slideshow: []\n",
+            "",
+        )
+        proc = self.validate()
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("clave obligatoria slideshow", proc.stderr)
+
     def test_docs_missing_canonical_token_rejected(self):
         self.replace(
             "branding/palette.md",

@@ -232,7 +232,9 @@ amarillo) se sustituye por Blossom `#DCA8C2` para no introducir amarillo.
 
 `zankouria-branding` instala en `/usr/share/calamares/branding/zankouria/`:
 `branding.desc`, `stylesheet.qss`, `logo.png`, `icon.png`, `welcome.png` y
-`wallpaper.png`. `branding.desc` declara `componentName: zankouria` y colores
+`wallpaper.png`. `branding.desc` declara `componentName: zankouria`,
+`slideshow: []` (clave obligatoria para Calamares 3.4.3; lista vacía = sin
+presentación de diapositivas) y colores
 `SidebarBackground=#14131B`, `SidebarText=#ECEAF2`,
 `SidebarBackgroundCurrent=#C44260`, `SidebarTextCurrent=#FFFFFF`
 (texto actual 4.89:1 y estado actual 3.77:1 frente al fondo).

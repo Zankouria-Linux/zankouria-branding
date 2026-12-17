@@ -532,6 +532,18 @@ def validate_calamares(root: Path) -> None:
         fail(f"branding.desc YAML inválido: {exc}")
     if not isinstance(desc, dict) or desc.get("componentName") != "zankouria":
         fail("branding.desc debe declarar componentName: zankouria")
+    if "slideshow" not in desc:
+        fail("branding.desc falta la clave obligatoria slideshow (Calamares 3.4.3)")
+    slideshow = desc["slideshow"]
+    if isinstance(slideshow, list):
+        for item in slideshow:
+            if not isinstance(item, str) or not (calamares / item).is_file():
+                fail(f"branding.desc slideshow imagen inexistente: {item!r}")
+    elif isinstance(slideshow, str):
+        if not slideshow.lower().endswith(".qml") or not (calamares / slideshow).is_file():
+            fail(f"branding.desc slideshow QML inexistente o inválido: {slideshow!r}")
+    else:
+        fail("branding.desc slideshow debe ser lista de imágenes o archivo QML")
     strings = desc.get("strings", {})
     if strings.get("productName") != "Zankouria Linux":
         fail("branding.desc productName debe ser Zankouria Linux")

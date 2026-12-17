@@ -14,6 +14,9 @@ windowSize: 900px,560px
 windowPlacement: center
 sidebar: widget
 navigation: widget
+# Calamares 3.4.3 exige la clave slideshow (Branding::initSlideshowSettings);
+# lista vacía = sin presentación de diapositivas durante la instalación.
+slideshow: []
 
 strings:
     productName: "Zankouria Linux"
