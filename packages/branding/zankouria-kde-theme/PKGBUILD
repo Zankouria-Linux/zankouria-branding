@@ -10,7 +10,7 @@ license=('CC-BY-SA-4.0')
 depends=('plasma-desktop' 'breeze' 'plasma-workspace' 'glib2' 'libplasma' 'kconfig' 'zankouria-wallpapers' 'zankouria-branding')
 optdepends=('konsole: esquema de color Zankouria para Konsole')
 source=('zankouria-kde-theme-0.1.0.tar.gz')
-sha256sums=('04cbc11b46d9ee7d37e6a553e0a6c88e7395effdb3c53f2919f8b4115216d0e6')
+sha256sums=('d5976cf29bc1d9a8682f6ad7bf4a3c962a4e781ee4cff2333d4dfbedf66d4b94')
 
 package() {
     local src="$srcdir/zankouria-kde-theme-0.1.0"

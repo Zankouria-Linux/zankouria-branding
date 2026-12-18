@@ -115,6 +115,10 @@ def validate_package(
                         or member.isfifo()
                     ):
                         fail(f"tipo de entrada no permitido en {source}: {member.name!r}")
+                    if member.mtime != 1767225600:
+                        fail(f"mtime no reproducible en {source}: {member.name!r} ({member.mtime})")
+                    if member.uid != 0 or member.gid != 0 or member.uname or member.gname:
+                        fail(f"propietario no normalizado en {source}: {member.name!r}")
                     if member.isdir():
                         continue
                     if not member.isfile():
@@ -168,6 +172,22 @@ def main() -> int:
         fail("no se encontraron PKGBUILDs en packages/branding/*/")
     for pkgbuild in pkgbuilds:
         validate_package(pkgbuild.parent, root, expected_license, master_license)
+
+    builder = root / "scripts/build_tarballs.py"
+    if not builder.is_file():
+        fail("falta scripts/build_tarballs.py")
+    proc = subprocess.run(
+        [sys.executable, str(builder), "--check"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if proc.returncode != 0:
+        fail(
+            "tarballs no reproducibles o .SRCINFO/checksums desactualizados: "
+            f"{(proc.stderr or proc.stdout).strip()}"
+        )
     return 0
 
 

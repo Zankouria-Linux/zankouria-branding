@@ -10,7 +10,7 @@ license=('CC-BY-SA-4.0')
 depends=('breeze' 'sddm' 'plasma-desktop' 'hicolor-icon-theme' 'zankouria-wallpapers')
 backup=('etc/sddm.conf.d/10-zankouria-theme.conf')
 source=('zankouria-branding-0.1.0.tar.gz')
-sha256sums=('f874752a31dd6fcb361e870b9d759f58a7963be5ca245d5fc21141ed5f76fbb3')
+sha256sums=('f989b9c7ce16b56982e18183633ef5a03f4914701d987119e025fcbc3f7b1bdd')
 
 package() {
     local src="$srcdir/zankouria-branding-0.1.0"
@@ -38,6 +38,13 @@ package() {
         ln -s "../breeze/$f" "$sddm/$f"
     done
     ln -s ../breeze/faces "$sddm/faces"
+
+    # Branding de Calamares consumido por zankouria-calamares-config.
+    local calamares="$pkgdir/usr/share/calamares/branding/zankouria"
+    install -d "$calamares"
+    for f in branding.desc stylesheet.qss logo.png icon.png welcome.png wallpaper.png; do
+        install -m644 "$src/calamares/$f" "$calamares/$f"
+    done
 
     install -Dm644 "$src/sddm/10-zankouria-theme.conf" \
         "$pkgdir/etc/sddm.conf.d/10-zankouria-theme.conf"

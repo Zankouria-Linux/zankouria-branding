@@ -12,6 +12,6 @@ pkgbase = zankouria-branding
 	depends = zankouria-wallpapers
 	backup = etc/sddm.conf.d/10-zankouria-theme.conf
 	source = zankouria-branding-0.1.0.tar.gz
-	sha256sums = f874752a31dd6fcb361e870b9d759f58a7963be5ca245d5fc21141ed5f76fbb3
+	sha256sums = f989b9c7ce16b56982e18183633ef5a03f4914701d987119e025fcbc3f7b1bdd
 
 pkgname = zankouria-branding

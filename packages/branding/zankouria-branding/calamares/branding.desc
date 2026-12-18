@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 Zankouria Linux contributors
+# SPDX-License-Identifier: CC-BY-SA-4.0
+#
+# Branding de Calamares para Zankouria Linux (Sistema Visual Zankou).
+# Instalado por zankouria-branding en /usr/share/calamares/branding/zankouria/.
+# No incluye arte protegido de Neverness to Everness: es interpretación propia.
+---
+componentName: zankouria
+
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 900px,560px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+# Calamares 3.4.3 exige la clave slideshow (Branding::initSlideshowSettings);
+# lista vacía = sin presentación de diapositivas durante la instalación.
+slideshow: []
+
+strings:
+    productName: "Zankouria Linux"
+    shortProductName: "Zankouria"
+    version: "0.1.0"
+    shortVersion: "0.1"
+    versionedName: "Zankouria Linux 0.1"
+    shortVersionedName: "Zankouria 0.1"
+    bootloaderEntryName: "Zankouria"
+    productUrl: "https://zankouria.example"
+    supportUrl: ""
+    knownIssuesUrl: ""
+    releaseNotesUrl: ""
+    donateUrl: ""
+
+images:
+    productLogo: "logo.png"
+    productIcon: "icon.png"
+    productWelcome: "welcome.png"
+    productWallpaper: "wallpaper.png"
+
+style:
+    SidebarBackground: "#14131B"
+    SidebarText: "#ECEAF2"
+    SidebarTextCurrent: "#FFFFFF"
+    SidebarBackgroundCurrent: "#C44260"
+
+uploadServer:
+    type: "none"

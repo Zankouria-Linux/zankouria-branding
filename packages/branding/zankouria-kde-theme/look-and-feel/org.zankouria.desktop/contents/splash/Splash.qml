@@ -2,7 +2,7 @@ import QtQuick
 
 Rectangle {
     id: root
-    color: "#14121A"
+    color: "#14131B"
 
     // KSplash actualiza stage durante el arranque; se conserva la propiedad esperada.
     property int stage
@@ -16,7 +16,7 @@ Rectangle {
 
     Rectangle {
         anchors.fill: parent
-        color: "#14121A"
+        color: "#14131B"
         opacity: 0.35
     }
 
@@ -26,8 +26,8 @@ Rectangle {
         height: width
         anchors.centerIn: parent
         radius: 28
-        color: "#F214121A"
-        border.color: "#3A3444"
+        color: "#E6201D29"
+        border.color: "#75608F"
         border.width: 1
 
         Column {
@@ -49,7 +49,7 @@ Rectangle {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "ZANKOURIA"
-                color: "#D5D7E0"
+                color: "#ECEAF2"
                 font.pixelSize: 30
                 font.bold: true
                 font.letterSpacing: 3
@@ -60,7 +60,7 @@ Rectangle {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "LINUX"
-                color: "#D99AAE"
+                color: "#DCA8C2"
                 font.pixelSize: 16
                 font.letterSpacing: 6
                 Accessible.name: text

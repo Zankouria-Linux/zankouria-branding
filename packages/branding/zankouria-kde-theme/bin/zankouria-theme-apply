@@ -1,42 +1,98 @@
 #!/bin/sh
-# Aplica la identidad Zankouria en el primer inicio de sesión KDE.
+# Aplica el Sistema Visual Zankou en el primer inicio de sesión KDE Plasma.
+# Idempotente, sin root, sin configuración de otros escritorios y sin
+# sobrescribir un tema o estilo que el usuario haya elegido explícitamente.
 set -eu
 
-marker="${HOME}/.config/zankouria-theme.applied"
+[ -n "${HOME:-}" ] || exit 1
+
+config="${HOME}/.config"
+marker="${config}/zankouria-theme.applied"
+log="${config}/zankouria-theme.log"
+mkdir -p "$config"
+
 if [ -f "$marker" ]; then
     exit 0
 fi
-
-log="${HOME}/.config/zankouria-theme.log"
-mkdir -p "${HOME}/.config"
 : > "$log"
 
-wallpaper="/usr/share/wallpapers/Zankouria/contents/images/3840x2160.png"
+ini_value() {
+    # ini_value <archivo> <sección> <clave>
+    [ -f "$1" ] || return 0
+    awk -v section="$2" -v key="$3" '
+        /^\[/ { in_section = ($0 == "[" section "]"); next }
+        in_section && index($0, key "=") == 1 {
+            print substr($0, length(key) + 2)
+            exit
+        }
+    ' "$1"
+}
+
+current_scheme=$(ini_value "$config/kdeglobals" General ColorScheme)
+current_style=$(ini_value "$config/plasmarc" Theme name)
+
+scheme="ZankouriaDark"
+wallpaper_id="Zankouria"
+splash_id="org.zankouria.desktop"
+preserve_scheme=0
+preserve_style=0
+
+if [ "$current_scheme" = "ZankouriaLight" ]; then
+    scheme="ZankouriaLight"
+    wallpaper_id="ZankouriaLight"
+    splash_id="org.zankouria.light.desktop"
+elif [ -n "$current_scheme" ] && [ "$current_scheme" != "ZankouriaDark" ]; then
+    preserve_scheme=1
+    printf 'respetando ColorScheme existente: %s\n' "$current_scheme" >> "$log"
+    if [ "$current_scheme" = "BreezeLight" ]; then
+        wallpaper_id="ZankouriaLight"
+        splash_id="org.zankouria.light.desktop"
+    fi
+fi
+
+if [ -n "$current_style" ] && [ "$current_style" != "Zankouria" ]; then
+    preserve_style=1
+    printf 'respetando Plasma style existente: %s\n' "$current_style" >> "$log"
+fi
+
+wallpaper="/usr/share/wallpapers/${wallpaper_id}/contents/images/3840x2160.png"
 
 # Esperar a que Plasma exponga su bus; en autostart puede tardar.
 i=0
 while [ "$i" -lt 30 ]; do
-    if gdbus introspect --session --dest org.kde.plasmashell \
-        --object-path /PlasmaShell >/dev/null 2>&1; then
+    if command -v gdbus >/dev/null 2>&1 && gdbus introspect --session \
+        --dest org.kde.plasmashell --object-path /PlasmaShell >/dev/null 2>&1; then
         break
     fi
     i=$((i + 1))
     sleep 1
 done
 
-plasma-apply-colorscheme ZankouriaDark >>"$log" 2>&1 || true
-plasma-apply-desktoptheme Zankouria >>"$log" 2>&1 || true
-plasma-apply-wallpaperimage "$wallpaper" >>"$log" 2>&1 || true
+if [ "$preserve_scheme" = 0 ] && command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+    plasma-apply-colorscheme "$scheme" >> "$log" 2>&1 || true
+fi
 
-# Fondo de bloqueo coherente con el escritorio (claves soportadas por kscreenlocker).
-kwriteconfig6 --file kscreenlockerrc --group Greeter \
-    --key WallpaperPlugin org.kde.image >>"$log" 2>&1 || true
-kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper \
-    --group org.kde.image --group General --key Image "$wallpaper" \
-    >>"$log" 2>&1 || true
+if [ "$preserve_style" = 0 ] && command -v plasma-apply-desktoptheme >/dev/null 2>&1; then
+    plasma-apply-desktoptheme Zankouria >> "$log" 2>&1 || true
+fi
+
+if command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
+    plasma-apply-wallpaperimage "$wallpaper" >> "$log" 2>&1 || true
+fi
+
+# Splash y fondo de bloqueo coherentes con el esquema elegido (claves KDE).
+if command -v kwriteconfig6 >/dev/null 2>&1; then
+    kwriteconfig6 --file ksplashrc --group KSplash --key Theme "$splash_id" \
+        >> "$log" 2>&1 || true
+    kwriteconfig6 --file kscreenlockerrc --group Greeter \
+        --key WallpaperPlugin org.kde.image >> "$log" 2>&1 || true
+    kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper \
+        --group org.kde.image --group General --key Image "$wallpaper" \
+        >> "$log" 2>&1 || true
+fi
 
 # Reintentar en el próximo inicio si el wallpaper no quedó configurado.
-if grep -q 'Image=file:///usr/share/wallpapers/Zankouria' \
-    "${HOME}/.config/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
+if grep -q "Image=.*/wallpapers/${wallpaper_id}/" \
+    "$config/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
     touch "$marker"
 fi

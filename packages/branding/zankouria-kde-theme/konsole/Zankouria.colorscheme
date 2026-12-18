@@ -2,91 +2,91 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 
 [Background]
-Color=20,18,26
+Color=20,19,27
 
 [BackgroundFaint]
-Color=30,25,39
+Color=32,29,41
 
 [BackgroundIntense]
-Color=12,10,16
+Color=15,14,21
 
 [Color0]
-Color=48,43,56
+Color=44,38,56
 
 [Color0Faint]
-Color=20,18,26
+Color=20,19,27
 
 [Color0Intense]
-Color=156,143,174
+Color=182,166,208
 
 [Color1]
-Color=242,109,109
+Color=242,147,168
 
 [Color1Faint]
-Color=224,96,96
+Color=217,117,140
 
 [Color1Intense]
-Color=255,154,154
+Color=255,179,194
 
 [Color2]
-Color=91,214,162
+Color=134,214,184
 
 [Color2Faint]
-Color=69,190,138
+Color=111,194,163
 
 [Color2Intense]
-Color=141,240,199
+Color=166,232,207
 
 [Color3]
-Color=229,184,90
+Color=220,168,194
 
 [Color3Faint]
-Color=210,164,72
+Color=196,143,170
 
 [Color3Intense]
-Color=242,193,78
+Color=242,196,218
 
 [Color4]
-Color=138,180,248
+Color=169,184,240
 
 [Color4Faint]
-Color=121,162,230
+Color=142,156,212
 
 [Color4Intense]
-Color=179,206,255
+Color=199,210,255
 
 [Color5]
-Color=217,154,174
+Color=201,155,212
 
 [Color5Faint]
-Color=199,133,155
+Color=174,129,187
 
 [Color5Intense]
-Color=240,179,199
+Color=227,188,235
 
 [Color6]
-Color=123,200,232
+Color=143,199,232
 
 [Color6Faint]
-Color=105,180,213
+Color=117,173,207
 
 [Color6Intense]
-Color=163,223,246
+Color=179,222,246
 
 [Color7]
-Color=213,215,224
+Color=185,181,198
 
 [Color7Faint]
-Color=185,166,207
+Color=182,166,208
 
 [Color7Intense]
-Color=255,255,255
+Color=236,234,242
 
 [Foreground]
-Color=213,215,224
+Color=236,234,242
 
 [ForegroundFaint]
-Color=185,166,207
+Color=185,181,198
 
 [ForegroundIntense]
 Color=255,255,255
